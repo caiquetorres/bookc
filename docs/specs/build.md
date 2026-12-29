@@ -12,7 +12,7 @@ bookc build [directory] --format txt
 
 - `directory` is the book project, the current directory by default.
 - `--format` (or `-f`) is required, so that adding formats never changes what an existing
-  command does. Formats: `txt`, `docx` and `epub`. More will come.
+  command does. Formats: `txt`, `docx`, `epub` and `pdf`. More will come.
 - The project goes through the same validation as `bookc check`. An invalid project is not
   built.
 - The book is written to `build/` in the project directory, named after its title:
@@ -84,7 +84,8 @@ The next scene.
 | Quote                                      | `Quote`           |
 | Scene break                                | `Scene Break`     |
 
-- Text is always justified, in 12-point Garamond. Titles are centered.
+- Text is always justified, in 12-point EB Garamond. The document only
+  names the font, so it has to be installed to be seen. Titles are centered.
 - Each line of a paragraph with line breaks, such as dialogue, is a Word paragraph of its
   own. Word would stretch a justified line that ends in a line break.
 - Headings are real Word headings, so they show in the navigation pane and in a table of
@@ -99,9 +100,22 @@ The next scene.
 - The table of contents nests the chapters inside their parts.
 - The same look as the Word document: justified text, indented first lines and centered
   titles. The reader has the last word on font, size and spacing.
-- Garamond is only a suggestion. The font is not included in the file.
+- EB Garamond is only a suggestion. The font is not included in the file.
 - `language` lets the reader hyphenate the text. Without it, the book is marked as being
   in an undetermined language.
 - Builds of a book with the same title and author have the same identifier, so a reader
   can tell that they are the same book.
 - There is no cover image yet.
+
+## PDF (`pdf`)
+
+- Ready to print, with the same measures as the Word document: pages of 16 × 23 cm,
+  margins of 2 cm, justified 12-point text and page numbers from the second page on.
+- Typeset by [Typst](https://typst.app), which is installed with bookc. The layout is in
+  `outputs/pdf.typ`; `outputs/pdf.py` hands it the book as data, never as Typst code.
+- Words are hyphenated by the rules of `language`. Without it, they are not hyphenated.
+- The title page has the author. Parts and chapters show in the bookmarks of the file.
+- A scene break never ends a page.
+- The fonts go inside the file. The first one found is used: EB Garamond, Garamond, and
+  then Libertinus Serif, which comes with Typst. So the look depends on the computer that
+  builds the book.

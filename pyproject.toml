@@ -7,16 +7,19 @@ name = "bookc"
 version = "0.1.0"
 description = "A book compiler for the command line"
 requires-python = ">=3.12"
-dependencies = ["PyYAML>=6.0", "markdown-it-py>=3", "python-docx>=1.1"]
+dependencies = ["PyYAML>=6.0", "markdown-it-py>=3", "python-docx>=1.1", "typst>=0.13"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.9"]
+dev = ["pypdf>=5", "pytest>=8", "ruff>=0.9"]
 
 [project.scripts]
 bookc = "bookc.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"bookc.outputs" = ["*.typ"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

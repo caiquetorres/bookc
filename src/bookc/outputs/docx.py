@@ -27,7 +27,7 @@ SCENE_BREAK_STYLE = "Scene Break"
 FOOTER_STYLE = "Footer"
 
 SCENE_BREAK = "* * *"
-FONT_NAME = "Garamond"
+FONT_NAME = "EB Garamond"
 BLACK = RGBColor(0, 0, 0)
 BODY_FONT_SIZE = Pt(12)
 PAGE_NUMBER_FONT_SIZE = Pt(9)

@@ -96,7 +96,7 @@ def test_build_requires_a_known_format(book_directory, arguments):
         main(["build", str(book_directory), *arguments])
 
 
-@pytest.mark.parametrize("output_format", ["txt", "docx", "epub"])
+@pytest.mark.parametrize("output_format", ["txt", "docx", "epub", "pdf"])
 def test_build_accepts_every_format(book_directory, write_contents, output_format):
     write_contents(FIRST_CHAPTER)
 

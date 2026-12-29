@@ -37,7 +37,7 @@ CONTAINER = f"""\
 
 STYLESHEET = """\
 body {
-  font-family: Garamond, "EB Garamond", serif;
+  font-family: "EB Garamond", Garamond, serif;
   line-height: 1.4;
 }
 

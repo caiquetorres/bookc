@@ -122,11 +122,11 @@ def test_writes_each_line_as_a_justified_paragraph(write_and_open):
 
 
 @pytest.mark.parametrize("style_name", ["First Paragraph", "Body Text", "Quote"])
-def test_text_is_justified_garamond(write_and_open, style_name):
+def test_text_is_justified_eb_garamond(write_and_open, style_name):
     style = write_and_open(Book("My Book", ())).styles[style_name]
 
     assert style.paragraph_format.alignment == WD_ALIGN_PARAGRAPH.JUSTIFY
-    assert style.font.name == "Garamond"
+    assert style.font.name == "EB Garamond"
 
 
 def test_starts_parts_and_chapters_on_a_new_page(write_and_open):
