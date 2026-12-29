@@ -268,3 +268,16 @@ def test_recognizes_a_used_scene_reached_by_another_path(
     unused_scenes = load_book_project(book_directory).unused_scenes
 
     assert FRONT_SCENE not in [scene.name for scene in unused_scenes]
+
+
+def test_reports_the_scenes_that_cannot_be_read(book_directory, write_contents):
+    chapter_directory = book_directory / "manuscript" / "01-chapters" / "ch-01"
+    (chapter_directory / "sc-001-town.md").write_text("Text\n<!-- note")
+    (chapter_directory / "sc-002-market.md").write_bytes(b"caf\xe9")
+    write_contents("  - {chapter: A, path: 01-chapters/ch-01/*}")
+
+    assert load_problems(book_directory) == (
+        '"01-chapters/ch-01/sc-001-town.md": '
+        "the comment opened at line 2 is never closed.",
+        '"01-chapters/ch-01/sc-002-market.md": is not UTF-8 text.',
+    )

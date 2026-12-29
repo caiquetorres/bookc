@@ -1,3 +1,5 @@
+import pytest
+
 from bookc.cli import main
 
 FIRST_CHAPTER = "  - {chapter: In town, path: 01-chapters/ch-01/*}"
@@ -46,3 +48,49 @@ def test_check_lists_the_problems_of_an_invalid_project(
         '  - chapter "A": file "a.md" does not exist.\n'
         '  - chapter "A": file "b.md" does not exist.\n'
     )
+
+
+def test_build_writes_the_book(book_directory, write_contents, capsys):
+    write_contents(FIRST_CHAPTER)
+
+    exit_code = main(["build", str(book_directory), "--format", "txt"])
+
+    output_path = book_directory / "build" / "my-book.txt"
+    assert exit_code == 0
+    assert "1. In town" in output_path.read_text(encoding="utf-8")
+    assert str(output_path) in capsys.readouterr().out
+
+
+def test_build_replaces_the_previous_book(book_directory, write_contents):
+    write_contents(FIRST_CHAPTER)
+    main(["build", str(book_directory), "-f", "txt"])
+    write_contents(FIRST_CHAPTER.replace("In town", "Far away"))
+    main(["build", str(book_directory), "-f", "txt"])
+
+    book = (book_directory / "build" / "my-book.txt").read_text(encoding="utf-8")
+
+    assert "Far away" in book
+    assert "In town" not in book
+
+
+def test_build_does_not_write_an_invalid_project(book_directory, write_contents):
+    write_contents("  - {chapter: A, path: nowhere/*}")
+
+    assert main(["build", str(book_directory), "-f", "txt"]) == 1
+    assert not (book_directory / "build").exists()
+
+
+def test_build_reports_a_book_that_cannot_be_written(
+    book_directory, write_contents, capsys
+):
+    write_contents(FIRST_CHAPTER)
+    (book_directory / "build").write_text("a file where the folder should be")
+
+    assert main(["build", str(book_directory), "-f", "txt"]) == 1
+    assert "Could not read or write the book" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("arguments", [[], ["--format", "docx"]])
+def test_build_requires_a_known_format(book_directory, arguments):
+    with pytest.raises(SystemExit):
+        main(["build", str(book_directory), *arguments])

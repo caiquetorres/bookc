@@ -7,7 +7,7 @@ name = "bookc"
 version = "0.1.0"
 description = "A book compiler for the command line"
 requires-python = ">=3.12"
-dependencies = ["PyYAML>=6.0"]
+dependencies = ["PyYAML>=6.0", "markdown-it-py>=3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.9"]

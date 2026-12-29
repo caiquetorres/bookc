@@ -4,7 +4,10 @@ from pathlib import Path
 from typing import Any
 
 from bookc.errors import InvalidBookProjectError
+from bookc.markdown import UnclosedCommentError, parse_markdown
+from bookc.text import Block
 
+SCENE_ENCODING = "utf-8-sig"  # UTF-8, with or without a byte order mark.
 SCENE_SUFFIX = ".md"
 WHOLE_FOLDER_SUFFIX = "/*"
 WILDCARD = "*"
@@ -83,6 +86,15 @@ def describe_folder_without_wildcard(reference: str) -> str:
         f'"{folder_reference}" is a folder. To include all its scenes, '
         f'use "path: {folder_reference}{WHOLE_FOLDER_SUFFIX}".'
     )
+
+
+def read_scene(scene: Path) -> tuple[Block, ...]:
+    try:
+        return parse_markdown(scene.read_text(encoding=SCENE_ENCODING))
+    except UnicodeDecodeError as error:
+        raise InvalidBookProjectError(["is not UTF-8 text."]) from error
+    except UnclosedCommentError as error:
+        raise InvalidBookProjectError([f"{error}."]) from error
 
 
 def find_unused_scenes(root: Path, used_scenes: set[Path]) -> tuple[Path, ...]:

@@ -5,7 +5,7 @@ from pathlib import Path
 
 from bookc.config import read_config
 from bookc.errors import InvalidBookProjectError
-from bookc.scenes import find_unused_scenes
+from bookc.scenes import find_unused_scenes, read_scene
 from bookc.sections import Section, SectionKind, build_sections
 
 
@@ -38,4 +38,19 @@ def load_book_project(project_directory: Path) -> BookProject:
         raise InvalidBookProjectError(
             [f'The root folder "{config.root}" does not exist.']
         )
-    return BookProject(config.title, root, build_sections(root, config.entries))
+    project = BookProject(config.title, root, build_sections(root, config.entries))
+    require_readable_scenes(project)
+    return project
+
+
+def require_readable_scenes(project: BookProject) -> None:
+    problems: list[str] = []
+    for scene in project.scenes:
+        try:
+            read_scene(scene)
+        except InvalidBookProjectError as error:
+            label = f'"{scene.relative_to(project.root)}"'
+            problems.extend(f"{label}: {problem}" for problem in error.problems)
+
+    if problems:
+        raise InvalidBookProjectError(problems)

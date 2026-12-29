@@ -12,7 +12,8 @@ python3 -m venv .venv
 .venv/bin/pytest                    # test
 .venv/bin/ruff check .              # lint
 .venv/bin/ruff format .             # format
-.venv/bin/bookc check examples/the-lighthouse  # run
+.venv/bin/bookc check examples/the-lighthouse         # validate a book
+.venv/bin/bookc build examples/the-lighthouse -f txt  # build a book
 ```
 
 Run the tests, the linter and the formatter before calling a change done.
@@ -30,13 +31,15 @@ implement anything a spec still marks as proposed or open.
 
 - `docs/specs/book-project.md`: what a book project is, how it is recognized from its
   YAML config, and how its Markdown files are found.
+- `docs/specs/scene-text.md`: how the Markdown of a scene becomes the text of the book.
+- `docs/specs/build.md`: the build command, its steps and its output formats.
 
 ## Not decided yet
 
 Ask before assuming any of these. Once one is decided, remove it from this list and
 record the decision in this file.
 
-- Output formats
+- Output formats besides plain text
 - Distribution (where and how bookc is published)
 - License
 
