@@ -1,7 +1,20 @@
 import pytest
 
-from bookc.markdown import UnclosedCommentError, parse_markdown
+from bookc.markdown import UnclosedCommentError, has_draft_status, parse_markdown
 from bookc.text import Paragraph, Quote, SceneBreak, Span
+
+METADATA_HEADER = """\
+---
+id: sc-001-the-harbor
+type: scene
+status: draft
+pov: Nora
+chapter: the-crossing
+scene: 1
+notes: Nora meets the boatman
+tags: [nora, boatman, harbor]
+---
+"""
 
 
 def paragraph(text: str) -> Paragraph:
@@ -48,7 +61,7 @@ def test_keeps_only_the_text_of_a_link():
 
 @pytest.mark.parametrize(
     "source",
-    ["- Hello.\n- Hi, she said.", "* One\n* Two", "1. One\n2. Two", "They said:\n- Hi"],
+    ["– Hello.\n– Hi, she said.", "* One\n* Two", "1. One\n2. Two"],
 )
 def test_keeps_each_list_item_on_its_line(source):
     assert parse_markdown(source) == (paragraph(source),)
@@ -128,9 +141,9 @@ def test_rejects_an_unclosed_comment():
 
 
 def test_ignores_the_metadata_header():
-    source = "---\nstatus: revised\ntags: [a, b]\n---\n# In town\n\nText."
-
-    assert parse_markdown(source) == (paragraph("Text."),)
+    assert parse_markdown(f"{METADATA_HEADER}\n# In town\n\nText.") == (
+        paragraph("Text."),
+    )
 
 
 def test_keeps_the_text_between_scene_breaks_at_the_top():
@@ -144,7 +157,6 @@ def test_keeps_the_text_between_scene_breaks_at_the_top():
 @pytest.mark.parametrize(
     "source",
     [
-        "- Hello, she said.",
         "1984. A good year.",
         "<b>bold</b>",
         "`code`",
@@ -156,3 +168,66 @@ def test_keeps_what_it_does_not_interpret_as_written(source):
 
 def test_reads_an_indented_line_as_a_paragraph():
     assert parse_markdown("    Indented.") == (paragraph("Indented."),)
+
+
+@pytest.mark.parametrize(
+    ("source", "text"),
+    [
+        ("- Hello.", "– Hello."),
+        ("-- Hello.", "– Hello."),
+        ("— Hello.", "– Hello."),
+        ("– Hello.", "– Hello."),
+        ("- Hello.\n- Hi.", "– Hello.\n– Hi."),
+        ("They said:\n- Hi.", "They said:\n– Hi."),
+        (
+            "- Hi - she said. - A well-known man.",
+            "– Hi – she said. – A well-known man.",
+        ),
+    ],
+)
+def test_uses_the_dialogue_dash(source, text):
+    assert parse_markdown(source) == (paragraph(text),)
+
+
+def test_uses_the_dialogue_dash_across_styles():
+    assert parse_markdown("- *Hello* - she said.") == (
+        Paragraph(
+            (
+                Span("– "),
+                Span("Hello", is_emphasized=True),
+                Span(" – she said."),
+            )
+        ),
+    )
+
+
+@pytest.mark.parametrize("source", ["It was cold - very cold.", "-5 degrees.", "A—b."])
+def test_keeps_the_dashes_that_are_not_dialogue(source):
+    assert parse_markdown(source) == (paragraph(source),)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        METADATA_HEADER,
+        "---\nstatus: Draft\n---\n",
+        '---\nstatus: "draft"  # almost done\n---\n',
+        "<!-- note -->\n---\nstatus: draft\n---\n",
+    ],
+)
+def test_recognizes_a_draft(source):
+    assert has_draft_status(source)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "Text.",
+        "status: draft",
+        "---\nstatus: revised\nnotes: was a draft\n---\n",
+        "---\nstatus: drafted\n---\n",
+        "---\npov: Nora\n---\nstatus: draft",
+    ],
+)
+def test_does_not_take_other_scenes_for_drafts(source):
+    assert not has_draft_status(source)

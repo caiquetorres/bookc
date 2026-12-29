@@ -8,6 +8,7 @@ from itertools import groupby
 from markdown_it import MarkdownIt
 from markdown_it.tree import SyntaxTreeNode
 
+from bookc.dialogue import format_dialogue
 from bookc.text import Block, Paragraph, Quote, SceneBreak, Span
 
 INTERPRETED_RULES = (
@@ -22,7 +23,7 @@ INTERPRETED_RULES = (
     "image",
 )
 
-LIST_ITEM_PATTERN = re.compile(r"(?:[-+*]|\d{1,2}[.)])\s")
+LIST_ITEM_PATTERN = re.compile(r"(?:[-–—+*]|\d{1,2}[.)])\s")
 REPEATED_SPACES_PATTERN = re.compile(r" {2,}")
 
 COMMENT_START = "<!--"
@@ -34,6 +35,11 @@ COMMENT_LINES_PATTERN = re.compile(
 COMMENT_BETWEEN_SPACES_PATTERN = re.compile(rf"[ \t]+{COMMENT}(?=\s|\Z)", re.DOTALL)
 METADATA_HEADER_PATTERN = re.compile(
     r"\A---[ \t]*\n(?=[\w-]+[ \t]*:).*?^---[ \t]*(?:\n|\Z)", re.DOTALL | re.MULTILINE
+)
+
+DRAFT_STATUS_PATTERN = re.compile(
+    r"""^status[ \t]*:[ \t]*["']?draft["']?[ \t]*(?:\#.*)?$""",
+    re.IGNORECASE | re.MULTILINE,
 )
 
 
@@ -51,6 +57,12 @@ def parse_markdown(source: str) -> tuple[Block, ...]:
     return build_blocks(SyntaxTreeNode(tokens).children)
 
 
+def has_draft_status(source: str) -> bool:
+    """Tell if the metadata header has `status: draft`."""
+    header = METADATA_HEADER_PATTERN.match(strip_comments(source))
+    return header is not None and DRAFT_STATUS_PATTERN.search(header[0]) is not None
+
+
 def create_parser() -> MarkdownIt:
     """Create a parser that leaves everything it does not interpret as written."""
     return MarkdownIt("zero").enable(INTERPRETED_RULES)
@@ -58,6 +70,10 @@ def create_parser() -> MarkdownIt:
 
 def remove_comments(source: str) -> str:
     require_closed_comments(source)
+    return strip_comments(source)
+
+
+def strip_comments(source: str) -> str:
     # Whole lines go first, together with their line end: the blank line that would be
     # left behind would split a paragraph in two.
     without_comment_lines = COMMENT_LINES_PATTERN.sub("", source)
@@ -104,7 +120,7 @@ def read_block(node: SyntaxTreeNode) -> Iterator[Block]:
 
 def build_spans(node: SyntaxTreeNode) -> tuple[Span, ...]:
     spans = join_spans_of_same_style(read_spans(node, Span("")))
-    return trim_spans(spans)
+    return tuple(format_dialogue(trim_spans(spans)))
 
 
 def read_spans(node: SyntaxTreeNode, style: Span) -> Iterator[Span]:

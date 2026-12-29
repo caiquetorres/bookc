@@ -6,6 +6,7 @@ from enum import StrEnum
 from pathlib import Path
 
 from bookc.book import Book
+from bookc.outputs.docx import write_docx
 from bookc.outputs.txt import write_txt
 
 FALLBACK_FILE_NAME = "book"
@@ -15,12 +16,14 @@ class OutputFormat(StrEnum):
     """The value is both the name used in the command line and the file extension."""
 
     TXT = "txt"
+    DOCX = "docx"
 
 
 type WriteBook = Callable[[Book, Path], None]
 
 WRITERS: dict[OutputFormat, WriteBook] = {
     OutputFormat.TXT: write_txt,
+    OutputFormat.DOCX: write_docx,
 }
 
 

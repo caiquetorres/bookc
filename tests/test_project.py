@@ -281,3 +281,29 @@ def test_reports_the_scenes_that_cannot_be_read(book_directory, write_contents):
         "the comment opened at line 2 is never closed.",
         '"01-chapters/ch-01/sc-002-market.md": is not UTF-8 text.',
     )
+
+
+def test_leaves_out_the_scenes_marked_as_drafts(book_directory, write_contents):
+    draft = book_directory / "manuscript" / "01-chapters" / "ch-01" / "sc-002-market.md"
+    draft.write_text("---\nstatus: draft\n---\nText. <!-- not finished")
+    write_contents("  - {chapter: A, path: 01-chapters/ch-01/*}")
+
+    project = load_book_project(book_directory)
+
+    assert [scene.stem for scene in project.scenes] == [
+        "sc-001-town",
+        "sc-003-old-friend",
+    ]
+    assert project.draft_scenes == (draft,)
+    assert draft not in project.unused_scenes
+
+
+def test_leaves_out_a_draft_listed_by_name(book_directory, write_contents):
+    draft = book_directory / "manuscript" / "00-front" / FRONT_SCENE
+    draft.write_text("---\nstatus: draft\n---\nText.")
+    write_contents(f"  - {{front: Prologue, scenes: [00-front/{FRONT_SCENE}]}}")
+
+    project = load_book_project(book_directory)
+
+    assert project.scenes == ()
+    assert project.draft_scenes == (draft,)

@@ -68,14 +68,14 @@ def add_format_option(parser: argparse.ArgumentParser) -> None:
 
 def run_check(options: argparse.Namespace) -> None:
     project = load_book_project(options.directory.resolve())
-    print_unused_scenes(project)
+    print_warnings(project)
     print_summary(project)
 
 
 def run_build(options: argparse.Namespace) -> None:
     project_directory = options.directory.resolve()
     project = load_book_project(project_directory)
-    print_unused_scenes(project)
+    print_warnings(project)
 
     output_path = write_book(
         compile_book(project),
@@ -91,10 +91,15 @@ def print_problems(problems: Sequence[str]) -> None:
         print_error(f"  - {problem}")
 
 
-def print_unused_scenes(project: BookProject) -> None:
+def print_warnings(project: BookProject) -> None:
+    for scene in project.draft_scenes:
+        print_warning(project, scene, "is a draft, and is left out of the book")
     for scene in project.unused_scenes:
-        relative_path = scene.relative_to(project.root)
-        print_error(f'Warning: "{relative_path}" is not part of the book.')
+        print_warning(project, scene, "is not part of the book")
+
+
+def print_warning(project: BookProject, scene: Path, message: str) -> None:
+    print_error(f'Warning: "{scene.relative_to(project.root)}" {message}.')
 
 
 def print_summary(project: BookProject) -> None:

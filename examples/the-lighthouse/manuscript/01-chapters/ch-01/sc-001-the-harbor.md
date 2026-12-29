@@ -1,6 +1,12 @@
 ---
+id: sc-001-the-harbor
+type: scene
 status: revised
 pov: Nora
+chapter: the-crossing
+scene: 1
+notes: Nora meets the boatman
+tags: [nora, boatman, harbor]
 ---
 
 # The harbor

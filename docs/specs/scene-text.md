@@ -24,9 +24,26 @@ below. Any other text is kept, even when bookc does not interpret its Markdown.
 
 ```markdown
 ---
-status: revised
+id: sc-001-the-harbor
+type: scene
+status: draft
+pov: Nora
+chapter: the-crossing
+scene: 1
+notes: Nora meets the boatman
+tags: [nora, boatman, harbor]
 ---
 ```
+
+## Drafts
+
+A scene with `status: draft` in its metadata header is left out of the book, whether it
+comes from `path` or from `scenes`. `bookc check` and `bookc build` warn about each one.
+Its chapter stays in the book and keeps its number, even when it has no other scene.
+
+A draft is not checked for errors. No other field of the header has any effect.
+
+A file whose name starts with `_` is also left out, but with no warning.
 
 ## Interpreted
 
@@ -48,9 +65,21 @@ Two differences from standard Markdown, to suit prose:
 
 ## Not interpreted
 
-Lists, tables, code and HTML tags stay as written. In particular, `- Hello` is kept with
-its hyphen, since dialogue is often written that way. Each list item stays on its own
+Lists, tables, code and HTML tags stay as written, and each list item stays on its own
 line.
+
+## Dialogue
+
+A line that starts with a dash and a space is dialogue, and its dash becomes `–`. The
+author can type `-`, `--`, `—` or `–`. Dashes between spaces in the same line, such as the
+ones around the narrator, change too:
+
+| Markdown                      | Book                          |
+| ----------------------------- | ----------------------------- |
+| `- Hello - she said. - Come.` | `– Hello – she said. – Come.` |
+
+Dashes in other lines, and hyphens inside words, stay as written. Dialogue between
+quotation marks also stays as written.
 
 ## Errors
 

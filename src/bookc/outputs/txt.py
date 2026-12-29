@@ -31,10 +31,8 @@ def render_section(section: BookSection) -> str:
             return underline(title, MAIN_TITLE_UNDERLINE)
         case Front(title, scenes):
             return render_section_with_scenes(title, scenes)
-        case Chapter(number, title, scenes):
-            return render_section_with_scenes(
-                render_chapter_title(number, title), scenes
-            )
+        case Chapter():
+            return render_section_with_scenes(section.numbered_title, section.scenes)
 
 
 def render_section_with_scenes(title: str, scenes: tuple[Scene, ...]) -> str:
@@ -42,10 +40,6 @@ def render_section_with_scenes(title: str, scenes: tuple[Scene, ...]) -> str:
     if not scenes:
         return underlined_title
     return underlined_title + BLOCK_SEPARATOR + render_scenes(scenes)
-
-
-def render_chapter_title(number: int, title: str) -> str:
-    return f"{number}. {title}" if title else str(number)
 
 
 def render_scenes(scenes: Iterable[Scene]) -> str:

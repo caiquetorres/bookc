@@ -90,7 +90,28 @@ def test_build_reports_a_book_that_cannot_be_written(
     assert "Could not read or write the book" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("arguments", [[], ["--format", "docx"]])
+@pytest.mark.parametrize("arguments", [[], ["--format", "unknown"]])
 def test_build_requires_a_known_format(book_directory, arguments):
     with pytest.raises(SystemExit):
         main(["build", str(book_directory), *arguments])
+
+
+@pytest.mark.parametrize("output_format", ["txt", "docx"])
+def test_build_accepts_every_format(book_directory, write_contents, output_format):
+    write_contents(FIRST_CHAPTER)
+
+    assert main(["build", str(book_directory), "-f", output_format]) == 0
+    assert (book_directory / "build" / f"my-book.{output_format}").is_file()
+
+
+@pytest.mark.parametrize("command", [["check"], ["build", "-f", "txt"]])
+def test_warns_about_drafts(book_directory, write_contents, capsys, command):
+    chapter_directory = book_directory / "manuscript" / "01-chapters" / "ch-01"
+    (chapter_directory / "sc-001-town.md").write_text("---\nstatus: draft\n---\nText.")
+    write_contents(FIRST_CHAPTER)
+
+    assert main([*command, str(book_directory)]) == 0
+    assert (
+        'Warning: "01-chapters/ch-01/sc-001-town.md" is a draft, '
+        "and is left out of the book." in capsys.readouterr().err
+    )

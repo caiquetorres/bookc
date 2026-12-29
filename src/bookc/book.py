@@ -28,6 +28,10 @@ class Chapter:
     title: str
     scenes: tuple[Scene, ...]
 
+    @property
+    def numbered_title(self) -> str:
+        return f"{self.number}. {self.title}" if self.title else str(self.number)
+
 
 type BookSection = Front | Part | Chapter
 

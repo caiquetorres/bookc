@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from bookc.errors import InvalidBookProjectError
-from bookc.markdown import UnclosedCommentError, parse_markdown
+from bookc.markdown import UnclosedCommentError, has_draft_status, parse_markdown
 from bookc.text import Block
 
 SCENE_ENCODING = "utf-8-sig"  # UTF-8, with or without a byte order mark.
@@ -46,7 +46,7 @@ def list_folder_scenes(root: Path, folder_reference: str) -> tuple[Path, ...]:
         raise InvalidBookProjectError([f'folder "{folder_reference}" does not exist.'])
 
     scenes = sorted(
-        path for path in folder.iterdir() if is_scene(path) and not is_draft(path)
+        path for path in folder.iterdir() if is_scene(path) and not has_draft_name(path)
     )
     if not scenes:
         raise InvalidBookProjectError([f'folder "{folder_reference}" has no scenes.'])
@@ -88,6 +88,11 @@ def describe_folder_without_wildcard(reference: str) -> str:
     )
 
 
+def is_marked_as_draft(scene: Path) -> bool:
+    # Encoding problems are reported when the scene is read for the book.
+    return has_draft_status(scene.read_text(SCENE_ENCODING, errors="replace"))
+
+
 def read_scene(scene: Path) -> tuple[Block, ...]:
     try:
         return parse_markdown(scene.read_text(encoding=SCENE_ENCODING))
@@ -104,7 +109,7 @@ def find_unused_scenes(root: Path, used_scenes: set[Path]) -> tuple[Path, ...]:
         path
         for path in sorted(root.rglob(f"*{SCENE_SUFFIX}"))
         if is_scene(path)
-        and not is_draft(path)
+        and not has_draft_name(path)
         and identify_file(path) not in used_file_identities
     )
 
@@ -119,5 +124,5 @@ def is_scene(path: Path) -> bool:
     return path.suffix == SCENE_SUFFIX and path.is_file()
 
 
-def is_draft(path: Path) -> bool:
+def has_draft_name(path: Path) -> bool:
     return path.name.startswith(DRAFT_PREFIX)

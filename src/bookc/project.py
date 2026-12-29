@@ -1,11 +1,11 @@
 """Loading and validation of a book project."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from bookc.config import read_config
 from bookc.errors import InvalidBookProjectError
-from bookc.scenes import find_unused_scenes, read_scene
+from bookc.scenes import find_unused_scenes, is_marked_as_draft, read_scene
 from bookc.sections import Section, SectionKind, build_sections
 
 
@@ -14,6 +14,7 @@ class BookProject:
     title: str
     root: Path
     sections: tuple[Section, ...]
+    draft_scenes: tuple[Path, ...]
 
     @property
     def chapters(self) -> tuple[Section, ...]:
@@ -23,11 +24,11 @@ class BookProject:
 
     @property
     def scenes(self) -> tuple[Path, ...]:
-        return tuple(scene for section in self.sections for scene in section.scenes)
+        return list_scenes(self.sections)
 
     @property
     def unused_scenes(self) -> tuple[Path, ...]:
-        return find_unused_scenes(self.root, set(self.scenes))
+        return find_unused_scenes(self.root, {*self.scenes, *self.draft_scenes})
 
 
 def load_book_project(project_directory: Path) -> BookProject:
@@ -38,9 +39,34 @@ def load_book_project(project_directory: Path) -> BookProject:
         raise InvalidBookProjectError(
             [f'The root folder "{config.root}" does not exist.']
         )
-    project = BookProject(config.title, root, build_sections(root, config.entries))
+
+    sections = build_sections(root, config.entries)
+    draft_scenes = tuple(
+        scene for scene in list_scenes(sections) if is_marked_as_draft(scene)
+    )
+    project = BookProject(
+        config.title, root, leave_out_scenes(sections, draft_scenes), draft_scenes
+    )
     require_readable_scenes(project)
     return project
+
+
+def list_scenes(sections: tuple[Section, ...]) -> tuple[Path, ...]:
+    return tuple(scene for section in sections for scene in section.scenes)
+
+
+def leave_out_scenes(
+    sections: tuple[Section, ...], scenes_to_leave_out: tuple[Path, ...]
+) -> tuple[Section, ...]:
+    return tuple(
+        replace(
+            section,
+            scenes=tuple(
+                scene for scene in section.scenes if scene not in scenes_to_leave_out
+            ),
+        )
+        for section in sections
+    )
 
 
 def require_readable_scenes(project: BookProject) -> None:
