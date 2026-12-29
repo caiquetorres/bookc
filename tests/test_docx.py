@@ -149,3 +149,16 @@ def test_numbers_every_page_but_the_first(write_and_open):
     assert page_layout.different_first_page_header_footer
     assert 'w:instr="PAGE"' in page_layout.footer._element.xml
     assert "PAGE" not in page_layout.first_page_footer._element.xml
+
+
+@pytest.mark.parametrize(
+    ("language", "expected_languages"), [("pt-BR", ["pt-BR"]), ("", [])]
+)
+def test_tells_word_the_language_of_the_book(
+    write_and_open, language, expected_languages
+):
+    document = write_and_open(Book("My Book", (), language=language))
+
+    languages = document.styles.element.xpath(".//w:lang/@w:val")
+    assert languages == expected_languages
+    assert document.core_properties.language == language

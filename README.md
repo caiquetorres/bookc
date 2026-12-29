@@ -34,7 +34,8 @@ Create a project, ready to build, in a new folder:
 .venv/bin/bookc new my-book --author "Jane Doe" --language en
 ```
 
-A book is a folder with a `bookc.yaml` file and a `manuscript` folder:
+It also has folders for your notes, which stay out of the book. A book only needs a
+`bookc.yaml` file and a `manuscript` folder:
 
 ```text
 my-book/

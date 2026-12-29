@@ -92,6 +92,8 @@ The next scene.
   contents.
 - Emphasis is italic and strong is bold.
 - The document properties have the book title, and its author when there is one.
+- `language` tells Word how to check the spelling. Without it, the document has no
+  language, and Word uses its own default. The text is not hyphenated.
 
 ## EPUB (`epub`)
 

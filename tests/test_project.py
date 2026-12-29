@@ -323,3 +323,15 @@ def test_reads_the_author_and_the_language(book_directory, write_config):
     project = load_book_project(book_directory)
 
     assert (project.author, project.language) == ("Jane Doe", "pt-BR")
+
+
+def test_a_readme_is_not_a_scene(book_directory, write_contents):
+    manuscript = book_directory / "manuscript"
+    (manuscript / "README.md").write_text("About the manuscript.")
+    (manuscript / "01-chapters" / "ch-04" / "readme.md").write_text("About it.")
+    write_contents("  - {chapter: Ashes, path: 01-chapters/ch-04/*}")
+
+    project = load_book_project(book_directory)
+
+    assert [scene.stem for scene in project.scenes] == ["sc-001-ashes"]
+    assert "readme" not in {scene.stem.lower() for scene in project.unused_scenes}

@@ -8,10 +8,22 @@ import yaml
 
 from bookc.config import CONFIG_FILE_NAME, DEFAULT_ROOT, find_language_problems
 from bookc.errors import InvalidBookProjectError, UnavailableDirectoryError
+from bookc.scenes import README_FILE_NAME
 
 FIRST_SCENE_PATH = Path(DEFAULT_ROOT, "ch-01", "sc-001-first-scene.md")
+DOCUMENTED_FOLDER_NAMES = (DEFAULT_ROOT, "archive", "canon", "research", "sandbox")
+EMPTY_FOLDER_PATHS = (
+    Path("canon", "characters"),
+    Path("sandbox", "experiments"),
+    Path("sandbox", "inbox"),
+    Path("sandbox", "outlines"),
+    Path("sandbox", "scenes"),
+)
+KEPT_FOLDER_FILE_NAME = ".gitkeep"  # Git does not keep empty folders.
 REVISION_WORKFLOW_PATH = Path(".github", "workflows", "revision.yml")
-REVISION_WORKFLOW_TEMPLATE_PATH = Path(__file__).parent / "templates" / "revision.yml"
+TEMPLATES_DIRECTORY = Path(__file__).parent / "templates"
+REVISION_WORKFLOW_TEMPLATE_PATH = TEMPLATES_DIRECTORY / "revision.yml"
+README_TEMPLATES_DIRECTORY = TEMPLATES_DIRECTORY / "readmes"
 BOOKC_VERSION_PLACEHOLDER = "{bookc_version}"
 
 CONTENTS = """\
@@ -55,6 +67,23 @@ def create_book_project(
     write_new_file(directory / FIRST_SCENE_PATH, FIRST_SCENE)
     write_new_file(directory / ".gitignore", GIT_IGNORE)
     write_new_file(directory / REVISION_WORKFLOW_PATH, render_revision_workflow())
+    write_folder_readmes(directory)
+    create_empty_folders(directory)
+
+
+def write_folder_readmes(directory: Path) -> None:
+    """Explain in each main folder what it is for."""
+    for folder_name in DOCUMENTED_FOLDER_NAMES:
+        template_path = README_TEMPLATES_DIRECTORY / f"{folder_name}.md"
+        write_new_file(
+            directory / folder_name / README_FILE_NAME,
+            template_path.read_text(encoding="utf-8"),
+        )
+
+
+def create_empty_folders(directory: Path) -> None:
+    for folder_path in EMPTY_FOLDER_PATHS:
+        write_new_file(directory / folder_path / KEPT_FOLDER_FILE_NAME, "")
 
 
 def require_available_directory(directory: Path) -> None:

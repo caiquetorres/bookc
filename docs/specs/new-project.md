@@ -16,11 +16,37 @@ my-book/
 │   └── workflows/
 │       └── revision.yml
 ├── .gitignore
+├── archive/
 ├── bookc.yaml
-└── manuscript/
-    └── ch-01/
-        └── sc-001-first-scene.md
+├── canon/
+│   └── characters/
+├── manuscript/
+│   └── ch-01/
+│       └── sc-001-first-scene.md
+├── research/
+└── sandbox/
+    ├── experiments/
+    ├── inbox/
+    ├── outlines/
+    └── scenes/
 ```
+
+Only `manuscript/` goes into the book. The other folders are for the notes of the author,
+and bookc never reads them:
+
+| Folder                 | For                                                     |
+| ---------------------- | ------------------------------------------------------- |
+| `archive/`             | Scenes that were cut from the manuscript                |
+| `canon/characters/`    | Facts of the story: who each character is               |
+| `research/`            | Facts of the real world, and feedback from readers      |
+| `sandbox/experiments/` | Risky tests, such as another point of view              |
+| `sandbox/inbox/`       | Loose ideas                                             |
+| `sandbox/outlines/`    | Plans of the story                                      |
+| `sandbox/scenes/`      | Scenes that do not have a place in the manuscript yet   |
+
+`manuscript/` and the main folders of notes have a `README.md` that explains what goes
+there. The folders inside them have an empty `.gitkeep`, because git does not keep empty
+folders. Any folder of notes can be renamed or deleted.
 
 - `directory` has to be new or empty, so the command never touches existing files. `.` is
   the current directory.

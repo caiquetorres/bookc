@@ -12,6 +12,7 @@ SCENE_SUFFIX = ".md"
 WHOLE_FOLDER_SUFFIX = "/*"
 WILDCARD = "*"
 DRAFT_PREFIX = "_"
+README_FILE_NAME = "README.md"
 
 
 def resolve_path(root: Path, reference: Any) -> tuple[Path, ...]:
@@ -46,7 +47,7 @@ def list_folder_scenes(root: Path, folder_reference: str) -> tuple[Path, ...]:
         raise InvalidBookProjectError([f'folder "{folder_reference}" does not exist.'])
 
     scenes = sorted(
-        path for path in folder.iterdir() if is_scene(path) and not has_draft_name(path)
+        path for path in folder.iterdir() if is_scene(path) and not is_note(path)
     )
     if not scenes:
         raise InvalidBookProjectError([f'folder "{folder_reference}" has no scenes.'])
@@ -109,7 +110,7 @@ def find_unused_scenes(root: Path, used_scenes: set[Path]) -> tuple[Path, ...]:
         path
         for path in sorted(root.rglob(f"*{SCENE_SUFFIX}"))
         if is_scene(path)
-        and not has_draft_name(path)
+        and not is_note(path)
         and identify_file(path) not in used_file_identities
     )
 
@@ -124,5 +125,10 @@ def is_scene(path: Path) -> bool:
     return path.suffix == SCENE_SUFFIX and path.is_file()
 
 
-def has_draft_name(path: Path) -> bool:
-    return path.name.startswith(DRAFT_PREFIX)
+def is_note(path: Path) -> bool:
+    """Tell if a file is for the author, by its name, and not a scene to include."""
+    return path.name.startswith(DRAFT_PREFIX) or is_readme(path)
+
+
+def is_readme(path: Path) -> bool:
+    return path.name.lower() == README_FILE_NAME.lower()

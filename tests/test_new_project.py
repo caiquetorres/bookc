@@ -23,8 +23,18 @@ def test_creates_a_project_that_can_be_built(tmp_path, capsys):
     assert list_files(directory) == [
         ".github/workflows/revision.yml",
         ".gitignore",
+        "archive/README.md",
         "bookc.yaml",
+        "canon/README.md",
+        "canon/characters/.gitkeep",
+        "manuscript/README.md",
         "manuscript/ch-01/sc-001-first-scene.md",
+        "research/README.md",
+        "sandbox/README.md",
+        "sandbox/experiments/.gitkeep",
+        "sandbox/inbox/.gitkeep",
+        "sandbox/outlines/.gitkeep",
+        "sandbox/scenes/.gitkeep",
     ]
     assert main(["build", str(directory), "-f", "txt"]) == 0
 

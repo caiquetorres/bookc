@@ -51,6 +51,7 @@ def write_docx(book: Book, output_path: Path) -> None:
 def create_document(book: Book) -> Document:
     document = docx.Document()
     set_properties(document, book)
+    set_language(document, book.language)
     set_page_layout(document)
     define_styles(document)
     add_page_numbers(document)
@@ -62,8 +63,24 @@ def set_properties(document: Document, book: Book) -> None:
     properties = document.core_properties
     properties.title = remove_invalid_characters(book.title)
     properties.author = remove_invalid_characters(book.author)
+    properties.language = book.language
     properties.comments = ""
     properties.created = properties.modified = datetime.now(UTC)
+
+
+def set_language(document: Document, language: str) -> None:
+    """Set the language that Word uses to check the spelling.
+
+    The template of the library is in American English. A book without a language has
+    none here either, so that Word does not take its text for English.
+    """
+    (default_language,) = document.styles.element.iterfind(
+        f"{qn('w:docDefaults')}//{qn('w:lang')}"
+    )
+    if language:
+        default_language.set(qn("w:val"), language)
+    else:
+        default_language.getparent().remove(default_language)
 
 
 def set_page_layout(document: Document) -> None:

@@ -157,8 +157,9 @@ Each entry starts with its type, whose value is the title:
 - An entry with a key other than these is an error, so that a typo is not ignored.
 - A `.md` file whose name starts with `_`, such as `_sc-003-draft.md`, is not
   matched by `*`.
-- bookc warns about `.md` files under `root` that are not built, except those starting
-  with `_`, so a forgotten chapter or scene does not go unnoticed.
+- A `README.md` explains a folder. It is not matched by `*` either.
+- bookc warns about `.md` files under `root` that are not built, except those two kinds,
+  so a forgotten chapter or scene does not go unnoticed.
 
 ## Open questions
 
