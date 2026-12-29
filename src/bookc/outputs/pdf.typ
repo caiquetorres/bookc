@@ -20,7 +20,7 @@
 )
 
 #set text(
-  font: ("EB Garamond", "Garamond", "Libertinus Serif"),
+  font: "EB Garamond",
   size: 12pt,
   // Lines are measured by the font size, and not by the height of the letters.
   top-edge: 0.8em,

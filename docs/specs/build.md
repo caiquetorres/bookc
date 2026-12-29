@@ -116,6 +116,6 @@ The next scene.
 - Words are hyphenated by the rules of `language`. Without it, they are not hyphenated.
 - The title page has the author. Parts and chapters show in the bookmarks of the file.
 - A scene break never ends a page.
-- The fonts go inside the file. The first one found is used: EB Garamond, Garamond, and
-  then Libertinus Serif, which comes with Typst. So the look depends on the computer that
-  builds the book.
+- The font is EB Garamond, which comes with bookc in `src/bookc/fonts/`, under the SIL
+  Open Font License. It goes inside the file, so the book looks the same on every
+  computer. Characters that it does not have come from the other fonts of the computer.

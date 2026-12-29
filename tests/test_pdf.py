@@ -112,3 +112,14 @@ def test_does_not_take_the_text_for_markup(write_and_open):
 )
 def test_splits_the_language(language_code, language, region):
     assert split_language(language_code) == (language, region)
+
+
+def test_uses_only_the_font_that_comes_with_bookc(write_and_open):
+    font_names = {
+        font.get_object()["/BaseFont"]
+        for page in write_and_open(BOOK).pages
+        for font in page["/Resources"]["/Font"].values()
+    }
+
+    assert font_names
+    assert all("EBGaramond" in font_name for font_name in font_names)

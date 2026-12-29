@@ -12,6 +12,7 @@ from bookc.outputs.xml_text import remove_invalid_characters
 from bookc.text import Block, Paragraph, Quote, SceneBreak, Span, split_lines
 
 LAYOUT_PATH = Path(__file__).with_name("pdf.typ")
+FONTS_DIRECTORY = Path(__file__).parent.parent / "fonts"
 MAIN_HEADING_LEVEL = 1
 SECONDARY_HEADING_LEVEL = 2
 REGION_LENGTH = 2
@@ -23,6 +24,7 @@ def write_pdf(book: Book, output_path: Path) -> None:
     pdf = typst.compile(
         LAYOUT_PATH,
         format="pdf",
+        font_paths=[FONTS_DIRECTORY],
         sys_inputs={"book": json.dumps(describe_book(book))},
     )
     output_path.write_bytes(pdf)

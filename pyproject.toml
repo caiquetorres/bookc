@@ -19,6 +19,7 @@ bookc = "bookc.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
+"bookc" = ["fonts/*"]
 "bookc.outputs" = ["*.typ"]
 
 [tool.pytest.ini_options]

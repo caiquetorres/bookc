@@ -39,7 +39,7 @@ implement anything a spec still marks as proposed or open.
 Ask before assuming any of these. Once one is decided, remove it from this list and
 record the decision in this file.
 
-- Output formats besides `txt`, `docx` and `epub`
+- Output formats besides `txt`, `docx`, `epub` and `pdf`
 - Distribution (where and how bookc is published)
 - License
 
