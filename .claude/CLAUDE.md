@@ -1,0 +1,49 @@
+# bookc
+
+A book compiler. Command-line tool written in Python, in a public repository.
+
+## Development
+
+Python 3.12 or newer, with pip, venv, ruff and pytest.
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e '.[dev]'   # install
+.venv/bin/pytest                    # test
+.venv/bin/ruff check .              # lint
+.venv/bin/ruff format .             # format
+.venv/bin/bookc check examples/the-lighthouse  # run
+```
+
+Run the tests, the linter and the formatter before calling a change done.
+
+## Language
+
+Everything in the repository is written in English: code, comments, documentation,
+CLI output, error messages, commits, pull requests and these Claude files. This holds
+even when the conversation with the user is in another language.
+
+## Specs
+
+Specs live in `docs/specs/`. Read the relevant one before implementing, and do not
+implement anything a spec still marks as proposed or open.
+
+- `docs/specs/book-project.md`: what a book project is, how it is recognized from its
+  YAML config, and how its Markdown files are found.
+
+## Not decided yet
+
+Ask before assuming any of these. Once one is decided, remove it from this list and
+record the decision in this file.
+
+- Output formats
+- Distribution (where and how bookc is published)
+- License
+
+## Public repository
+
+- Never commit secrets, personal data or local machine paths.
+- Do not use excerpts from copyrighted books as examples or test fixtures; use original
+  or public domain text.
+- Personal Claude configuration goes in `.claude/settings.local.json` or
+  `CLAUDE.local.md`, both ignored by git.

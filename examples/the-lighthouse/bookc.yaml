@@ -1,0 +1,25 @@
+title: The Lighthouse
+root: manuscript
+
+contents:
+  - front: Prologue
+    path: 00-front/*
+
+  - part: "Part I: The Island"
+
+  # Every scene in the folder, sorted by file name.
+  - chapter: The Crossing
+    path: 01-chapters/ch-01/*
+
+  # Scenes listed one by one, in the order they are read.
+  - chapter: The Keeper
+    scenes:
+      - 01-chapters/ch-02/sc-001-the-door.md
+      - 01-chapters/ch-02/sc-003-the-logbook.md
+      - 01-chapters/ch-02/sc-002-the-storm.md
+
+  - part: "Part II: The Light"
+
+  # A single file.
+  - chapter: Morning
+    path: 01-chapters/ch-03/sc-001-morning.md
