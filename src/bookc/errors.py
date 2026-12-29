@@ -17,3 +17,7 @@ class InvalidBookProjectError(BookProjectError):
     def __init__(self, problems: Iterable[str]) -> None:
         self.problems = tuple(problems)
         super().__init__("\n".join(self.problems))
+
+
+class UnavailableDirectoryError(BookProjectError):
+    """A new project cannot be created in the directory."""

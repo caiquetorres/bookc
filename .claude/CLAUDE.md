@@ -31,6 +31,7 @@ implement anything a spec still marks as proposed or open.
 
 - `docs/specs/book-project.md`: what a book project is, how it is recognized from its
   YAML config, and how its Markdown files are found.
+- `docs/specs/new-project.md`: the command that creates a book project.
 - `docs/specs/scene-text.md`: how the Markdown of a scene becomes the text of the book.
 - `docs/specs/build.md`: the build command, its steps and its output formats.
 

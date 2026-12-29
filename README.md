@@ -28,6 +28,12 @@ The repository comes with a small example book:
 
 ## Write a book
 
+Create a project, ready to build, in a new folder:
+
+```bash
+.venv/bin/bookc new my-book --author "Jane Doe" --language en
+```
+
 A book is a folder with a `bookc.yaml` file and a `manuscript` folder:
 
 ```text

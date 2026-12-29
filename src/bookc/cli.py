@@ -6,7 +6,8 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from bookc.book import compile_book
-from bookc.errors import InvalidBookProjectError, NotABookProjectError
+from bookc.errors import BookProjectError, InvalidBookProjectError
+from bookc.new_project import create_book_project
 from bookc.outputs import OutputFormat, write_book
 from bookc.project import BookProject, load_book_project
 
@@ -19,11 +20,11 @@ def main(arguments: Sequence[str] | None = None) -> int:
     options = create_argument_parser().parse_args(arguments)
     try:
         options.run_command(options)
-    except NotABookProjectError as error:
-        print_error(str(error))
-        return EXIT_FAILURE
     except InvalidBookProjectError as error:
         print_problems(error.problems)
+        return EXIT_FAILURE
+    except BookProjectError as error:
+        print_error(str(error))
         return EXIT_FAILURE
     except OSError as error:
         print_error(f"Could not read or write the book: {error}")
@@ -35,6 +36,10 @@ def create_argument_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="bookc", description="A book compiler.")
     commands = parser.add_subparsers(required=True, metavar="command")
 
+    new_parser = commands.add_parser("new", help="create a book project")
+    add_new_project_arguments(new_parser)
+    new_parser.set_defaults(run_command=run_new)
+
     check_parser = commands.add_parser("check", help="check if a book project is valid")
     add_directory_argument(check_parser)
     check_parser.set_defaults(run_command=run_check)
@@ -44,6 +49,19 @@ def create_argument_parser() -> argparse.ArgumentParser:
     add_format_option(build_command_parser)
     build_command_parser.set_defaults(run_command=run_build)
     return parser
+
+
+def add_new_project_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "directory", type=Path, help="where to create it: a new or empty folder"
+    )
+    parser.add_argument(
+        "--title", default="", help="the title (default: the name of the folder)"
+    )
+    parser.add_argument("--author", default="", help="the name of the author")
+    parser.add_argument(
+        "--language", default="", help='the language code, such as "en" or "pt-BR"'
+    )
 
 
 def add_directory_argument(parser: argparse.ArgumentParser) -> None:
@@ -64,6 +82,14 @@ def add_format_option(parser: argparse.ArgumentParser) -> None:
         choices=[str(output_format) for output_format in OutputFormat],
         help="the format of the book",
     )
+
+
+def run_new(options: argparse.Namespace) -> None:
+    project_directory = options.directory.resolve()
+    create_book_project(
+        project_directory, options.title, options.author, options.language
+    )
+    print(f"Book project created in {project_directory}")
 
 
 def run_check(options: argparse.Namespace) -> None:
