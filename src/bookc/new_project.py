@@ -1,6 +1,7 @@
 """Creation of new book projects."""
 
 import math
+from importlib.metadata import version
 from pathlib import Path
 
 import yaml
@@ -9,6 +10,9 @@ from bookc.config import CONFIG_FILE_NAME, DEFAULT_ROOT, find_language_problems
 from bookc.errors import InvalidBookProjectError, UnavailableDirectoryError
 
 FIRST_SCENE_PATH = Path(DEFAULT_ROOT, "ch-01", "sc-001-first-scene.md")
+REVISION_WORKFLOW_PATH = Path(".github", "workflows", "revision.yml")
+REVISION_WORKFLOW_TEMPLATE_PATH = Path(__file__).parent / "templates" / "revision.yml"
+BOOKC_VERSION_PLACEHOLDER = "{bookc_version}"
 
 CONTENTS = """\
 # What goes into the book, in reading order.
@@ -50,6 +54,7 @@ def create_book_project(
     )
     write_new_file(directory / FIRST_SCENE_PATH, FIRST_SCENE)
     write_new_file(directory / ".gitignore", GIT_IGNORE)
+    write_new_file(directory / REVISION_WORKFLOW_PATH, render_revision_workflow())
 
 
 def require_available_directory(directory: Path) -> None:
@@ -89,6 +94,12 @@ def render_optional_setting(name: str, value: str, example: str) -> str:
 def render_setting(name: str, value: str) -> str:
     """Render a setting on one line, with quotes when YAML needs them."""
     return yaml.safe_dump({name: value}, allow_unicode=True, width=math.inf)
+
+
+def render_revision_workflow() -> str:
+    """Render the workflow with the version of bookc that creates the project."""
+    template = REVISION_WORKFLOW_TEMPLATE_PATH.read_text(encoding="utf-8")
+    return template.replace(BOOKC_VERSION_PLACEHOLDER, f"v{version('bookc')}")
 
 
 def write_new_file(path: Path, content: str) -> None:

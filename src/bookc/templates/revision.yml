@@ -1,0 +1,65 @@
+# Publishes a revision of the book: a numbered release with its files. To take a
+# snapshot of the current branch, commit your work and run:
+#
+#   git push origin HEAD HEAD:rev
+#
+# Revisions are numbered automatically: rev-1, rev-2, rev-3...
+# In a public repository, everyone can download them.
+name: Revision
+
+on:
+  push:
+    branches: [rev]
+
+permissions:
+  contents: write
+
+# One revision at a time, so that two of them never get the same number.
+concurrency:
+  group: revision
+
+env:
+  # The version of bookc that builds the book. Change it to update.
+  BOOKC_VERSION: "{bookc_version}"
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # Also fetches the tags, to know the number of the last revision.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install bookc
+        run: pip install "git+https://github.com/caiquetorres/bookc.git@$BOOKC_VERSION"
+
+      - name: Check the book
+        run: bookc check
+
+      - name: Choose the revision number
+        run: |
+          last_tag=$(git tag --list 'rev-[0-9]*' --sort=-version:refname | head -1)
+          last_number=${last_tag#rev-}
+          echo "REVISION=$(( ${last_number:-0} + 1 ))" >> "$GITHUB_ENV"
+
+      - name: Build the book
+        run: |
+          mkdir release
+          for format in pdf docx; do
+            bookc build --format "$format"
+            mv build/*."$format" "release/rev-$REVISION.$format"
+          done
+
+      - name: Publish the revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "rev-$REVISION" release/* \
+            --target "$GITHUB_SHA" \
+            --title "Revision $REVISION ($(date +%Y-%m-%d))" \
+            --generate-notes

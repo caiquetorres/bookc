@@ -75,6 +75,16 @@ contents:
 
 Chapters are numbered automatically.
 
+## Publish a revision
+
+A new project comes with a GitHub Actions workflow. When the book is on GitHub, this
+command publishes the last commit as a numbered release, with the PDF, EPUB and Word
+files:
+
+```bash
+git push origin HEAD HEAD:rev
+```
+
 ## Write a scene
 
 ```markdown

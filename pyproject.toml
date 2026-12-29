@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bookc"
-version = "0.1.0"
+version = "0.2.0"
 description = "A book compiler for the command line"
 readme = "README.md"
 license = "MIT AND OFL-1.1"
@@ -22,7 +22,7 @@ bookc = "bookc.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"bookc" = ["fonts/*"]
+"bookc" = ["fonts/*", "templates/*"]
 "bookc.outputs" = ["*.typ"]
 
 [tool.pytest.ini_options]

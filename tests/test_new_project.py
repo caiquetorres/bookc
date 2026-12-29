@@ -1,6 +1,8 @@
+from importlib.metadata import version
 from pathlib import Path
 
 import pytest
+import yaml
 
 from bookc.cli import main
 from bookc.project import load_book_project
@@ -19,6 +21,7 @@ def test_creates_a_project_that_can_be_built(tmp_path, capsys):
 
     assert main(["new", str(directory)]) == 0
     assert list_files(directory) == [
+        ".github/workflows/revision.yml",
         ".gitignore",
         "bookc.yaml",
         "manuscript/ch-01/sc-001-first-scene.md",
@@ -92,3 +95,15 @@ def test_creates_nothing_when_the_language_is_invalid(tmp_path, capsys):
     assert main(["new", str(directory), "--language", "English"]) == 1
     assert "The language must be a code" in capsys.readouterr().err
     assert not directory.exists()
+
+
+def test_creates_a_workflow_that_uses_this_version_of_bookc(tmp_path):
+    main(["new", str(tmp_path)])
+
+    workflow = yaml.load(
+        (tmp_path / ".github" / "workflows" / "revision.yml").read_text("utf-8"),
+        Loader=yaml.BaseLoader,
+    )
+
+    assert workflow["env"]["BOOKC_VERSION"] == f"v{version('bookc')}"
+    assert workflow["on"] == {"push": {"branches": ["rev"]}}
