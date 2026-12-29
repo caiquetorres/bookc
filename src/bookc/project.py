@@ -14,7 +14,6 @@ class BookProject:
     title: str
     root: Path
     sections: tuple[Section, ...]
-    draft_scenes: tuple[Path, ...]
     author: str
     language: str
 
@@ -26,7 +25,13 @@ class BookProject:
 
     @property
     def scenes(self) -> tuple[Path, ...]:
-        return list_scenes(self.sections)
+        return tuple(scene for section in self.sections for scene in section.scenes)
+
+    @property
+    def draft_scenes(self) -> tuple[Path, ...]:
+        return tuple(
+            scene for section in self.sections for scene in section.draft_scenes
+        )
 
     @property
     def unused_scenes(self) -> tuple[Path, ...]:
@@ -43,14 +48,10 @@ def load_book_project(project_directory: Path) -> BookProject:
         )
 
     sections = build_sections(root, config.entries)
-    draft_scenes = tuple(
-        scene for scene in list_scenes(sections) if is_marked_as_draft(scene)
-    )
     project = BookProject(
         title=config.title,
         root=root,
-        sections=leave_out_scenes(sections, draft_scenes),
-        draft_scenes=draft_scenes,
+        sections=tuple(set_drafts_apart(section) for section in sections),
         author=config.author,
         language=config.language,
     )
@@ -58,21 +59,12 @@ def load_book_project(project_directory: Path) -> BookProject:
     return project
 
 
-def list_scenes(sections: tuple[Section, ...]) -> tuple[Path, ...]:
-    return tuple(scene for section in sections for scene in section.scenes)
-
-
-def leave_out_scenes(
-    sections: tuple[Section, ...], scenes_to_leave_out: tuple[Path, ...]
-) -> tuple[Section, ...]:
-    return tuple(
-        replace(
-            section,
-            scenes=tuple(
-                scene for scene in section.scenes if scene not in scenes_to_leave_out
-            ),
-        )
-        for section in sections
+def set_drafts_apart(section: Section) -> Section:
+    draft_scenes = tuple(scene for scene in section.scenes if is_marked_as_draft(scene))
+    return replace(
+        section,
+        scenes=tuple(scene for scene in section.scenes if scene not in draft_scenes),
+        draft_scenes=draft_scenes,
     )
 
 

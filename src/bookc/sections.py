@@ -27,6 +27,7 @@ class Section:
     kind: SectionKind
     title: str
     scenes: tuple[Path, ...]
+    draft_scenes: tuple[Path, ...] = ()
 
 
 def build_sections(root: Path, entries: tuple[Any, ...]) -> tuple[Section, ...]:

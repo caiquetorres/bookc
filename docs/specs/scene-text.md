@@ -78,8 +78,23 @@ ones around the narrator, change too:
 | ----------------------------- | ----------------------------- |
 | `- Hello - she said. - Come.` | `– Hello – she said. – Come.` |
 
-Dashes in other lines, and hyphens inside words, stay as written. Dialogue between
-quotation marks also stays as written.
+Dashes in other lines, and hyphens inside words, stay as written.
+
+## Quotation marks
+
+Straight quotation marks and apostrophes become curly ones, in the text and in the titles:
+
+| Markdown                    | Book                        |
+| --------------------------- | --------------------------- |
+| `"Hello," she said.`        | `“Hello,” she said.`        |
+| `"He said 'no' to me."`     | `“He said ‘no’ to me.”`     |
+| `d'água`, `the boys' room`  | `d’água`, `the boys’ room`  |
+| `'tis`                      | `’tis`                      |
+
+- A mark opens a quotation at the start of a text, or after a space, a bracket or another
+  opening mark. Otherwise, it closes one.
+- A single mark that nothing closes later in the paragraph is an apostrophe.
+- Marks that are already curly, and others such as `«»`, stay as written.
 
 ## Errors
 

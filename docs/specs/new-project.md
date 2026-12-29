@@ -40,7 +40,7 @@ runs when the `rev` branch is pushed:
 git push origin HEAD HEAD:rev
 ```
 
-- It checks the book, builds it as `pdf`, `epub` and `docx`, and publishes a release with
+- It checks the book, builds it as `pdf` and `docx`, and publishes a release with
   the files, named `rev-1.pdf` and so on.
 - The number is the one of the highest `rev-` tag plus one. The tag is created with the
   release, in the last step, so a book with problems does not use up a number.

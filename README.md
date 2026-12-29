@@ -5,7 +5,7 @@ a PDF ready to print, an EPUB, a Word document or plain text.
 
 ## Install
 
-bookc needs Python 3.12 or newer. It is not published yet, so install it from a clone of
+bookc needs Python 3.14 or newer. It is not published yet, so install it from a clone of
 this repository:
 
 ```bash
@@ -75,11 +75,18 @@ contents:
 
 Chapters are numbered automatically.
 
+## Count the words
+
+`bookc stats` shows the words of each chapter, and how many are still in drafts:
+
+```bash
+.venv/bin/bookc stats examples/the-lighthouse
+```
+
 ## Publish a revision
 
 A new project comes with a GitHub Actions workflow. When the book is on GitHub, this
-command publishes the last commit as a numbered release, with the PDF, EPUB and Word
-files:
+command publishes the last commit as a numbered release, with the PDF and Word files:
 
 ```bash
 git push origin HEAD HEAD:rev

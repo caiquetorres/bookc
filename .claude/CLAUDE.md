@@ -4,7 +4,7 @@ A book compiler. Command-line tool written in Python, in a public repository.
 
 ## Development
 
-Python 3.12 or newer, with pip, venv, ruff and pytest.
+Python 3.14 or newer, with pip, venv, ruff and pytest.
 
 ```bash
 python3 -m venv .venv
@@ -33,6 +33,7 @@ implement anything a spec still marks as proposed or open.
   YAML config, and how its Markdown files are found.
 - `docs/specs/new-project.md`: the command that creates a book project.
 - `docs/specs/scene-text.md`: how the Markdown of a scene becomes the text of the book.
+- `docs/specs/stats.md`: how the words of a book are counted.
 - `docs/specs/build.md`: the build command, its steps and its output formats.
 
 ## Not decided yet

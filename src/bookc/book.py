@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from bookc.project import BookProject
+from bookc.quotation import curl_quotation_marks
 from bookc.scenes import read_scene
 from bookc.sections import Section, SectionKind
 from bookc.text import Block
@@ -51,19 +52,23 @@ def compile_book(project: BookProject) -> Book:
         if section.kind is SectionKind.CHAPTER:
             chapter_count += 1
         sections.append(compile_section(section, chapter_count))
-    return Book(project.title, tuple(sections), project.author, project.language)
+    return Book(
+        curl_quotation_marks(project.title),
+        tuple(sections),
+        project.author,
+        project.language,
+    )
 
 
 def compile_section(section: Section, chapter_number: int) -> BookSection:
+    title = curl_quotation_marks(section.title)
     match section.kind:
         case SectionKind.FRONT:
-            return Front(section.title, compile_scenes(section.scenes))
+            return Front(title, compile_scenes(section.scenes))
         case SectionKind.PART:
-            return Part(section.title)
+            return Part(title)
         case SectionKind.CHAPTER:
-            return Chapter(
-                chapter_number, section.title, compile_scenes(section.scenes)
-            )
+            return Chapter(chapter_number, title, compile_scenes(section.scenes))
 
 
 def compile_scenes(scene_paths: tuple[Path, ...]) -> tuple[Scene, ...]:

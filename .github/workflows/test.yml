@@ -1,0 +1,48 @@
+name: Test
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Install
+        run: pip install -e '.[dev]'
+
+      # New projects install bookc from the tag of its version.
+      - name: Check that the tag is the version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(python -c 'from importlib.metadata import version; print(version("bookc"))')
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "The tag is $GITHUB_REF_NAME, but pyproject.toml has version $version."
+            exit 1
+          fi
+
+      - name: Lint
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Test
+        run: pytest
+
+      - name: Build the example book
+        run: |
+          bookc check examples/the-lighthouse
+          for format in txt docx epub pdf; do
+            bookc build examples/the-lighthouse --format "$format"
+          done

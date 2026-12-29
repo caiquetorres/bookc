@@ -9,6 +9,7 @@ from markdown_it import MarkdownIt
 from markdown_it.tree import SyntaxTreeNode
 
 from bookc.dialogue import format_dialogue
+from bookc.quotation import format_quotation_marks
 from bookc.text import Block, Paragraph, Quote, SceneBreak, Span
 
 INTERPRETED_RULES = (
@@ -120,7 +121,7 @@ def read_block(node: SyntaxTreeNode) -> Iterator[Block]:
 
 def build_spans(node: SyntaxTreeNode) -> tuple[Span, ...]:
     spans = join_spans_of_same_style(read_spans(node, Span("")))
-    return tuple(format_dialogue(trim_spans(spans)))
+    return tuple(format_dialogue(format_quotation_marks(trim_spans(spans))))
 
 
 def read_spans(node: SyntaxTreeNode, style: Span) -> Iterator[Span]:

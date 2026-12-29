@@ -35,3 +35,20 @@ def test_leaves_out_headings_and_empty_scenes(book_directory, write_contents):
     book = compile_book(load_book_project(book_directory))
 
     assert book.sections == (Chapter(1, "A", (SCENE, SCENE)),)
+
+
+def test_curls_the_quotation_marks_of_titles(book_directory, write_config):
+    write_config(
+        "title: Nora's Book\n"
+        "contents:\n"
+        "  - {part: 'The \"End\"'}\n"
+        "  - {chapter: The Keeper's Door, path: 01-chapters/ch-04/*}"
+    )
+
+    book = compile_book(load_book_project(book_directory))
+
+    assert book.title == "Nora’s Book"
+    assert [section.title for section in book.sections] == [
+        "The “End”",
+        "The Keeper’s Door",
+    ]
