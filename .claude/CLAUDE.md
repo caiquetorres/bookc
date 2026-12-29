@@ -41,7 +41,11 @@ record the decision in this file.
 
 - Output formats besides `txt`, `docx`, `epub` and `pdf`
 - Distribution (where and how bookc is published)
-- License
+
+## License
+
+MIT, in `LICENSE`. The fonts in `src/bookc/fonts/` stay under the SIL Open Font License:
+keep `OFL.txt` next to them, and do not relicense them.
 
 ## Public repository
 

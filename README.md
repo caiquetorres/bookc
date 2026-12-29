@@ -105,7 +105,10 @@ Nora paid the boatman *twice* what he asked.
 .venv/bin/ruff format .
 ```
 
-## Fonts
+## License
 
-The PDF uses [EB Garamond](https://github.com/octaviopardo/EBGaramond12), included under
-the [SIL Open Font License](src/bookc/fonts/OFL.txt).
+bookc is under the [MIT License](LICENSE).
+
+The PDF uses [EB Garamond](https://github.com/octaviopardo/EBGaramond12), which is
+included under its own license, the [SIL Open Font License](src/bookc/fonts/OFL.txt).
+Neither license applies to the books you make with bookc: they are yours.
