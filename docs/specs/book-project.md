@@ -23,6 +23,8 @@ Named `bookc.yaml`.
 
 ```yaml
 title: My Book
+author: Jane Doe
+language: en
 root: manuscript
 
 contents:
@@ -50,6 +52,7 @@ contents:
 ```
 
 - `title` is required. It is always read as text, so `title: 1984` is valid.
+- `author` and `language` are optional. The language is a code, such as `en` or `pt-BR`.
 - `root` is the manuscript folder, relative to the config file. Defaults to `manuscript`.
 - `contents` is described in [Contents](#contents).
 
@@ -161,4 +164,4 @@ Each entry starts with its type, whose value is the title:
 
 - Is there back matter (epilogue, acknowledgements)?
 - Does bookc also look for the config file in parent directories, as git does?
-- Which general settings exist besides title and root (author, language, output)?
+- Which general settings exist besides these?

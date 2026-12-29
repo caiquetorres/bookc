@@ -12,7 +12,7 @@ bookc build [directory] --format txt
 
 - `directory` is the book project, the current directory by default.
 - `--format` (or `-f`) is required, so that adding formats never changes what an existing
-  command does. Formats: `txt` and `docx`. More will come.
+  command does. Formats: `txt`, `docx` and `epub`. More will come.
 - The project goes through the same validation as `bookc check`. An invalid project is not
   built.
 - The book is written to `build/` in the project directory, named after its title:
@@ -90,4 +90,18 @@ The next scene.
 - Headings are real Word headings, so they show in the navigation pane and in a table of
   contents.
 - Emphasis is italic and strong is bold.
-- The document properties have the book title, and no author until the config has one.
+- The document properties have the book title, and its author when there is one.
+
+## EPUB (`epub`)
+
+- EPUB 3, written by bookc itself, with no library.
+- A title page with the author, and then one page for each front, part and chapter.
+- The table of contents nests the chapters inside their parts.
+- The same look as the Word document: justified text, indented first lines and centered
+  titles. The reader has the last word on font, size and spacing.
+- Garamond is only a suggestion. The font is not included in the file.
+- `language` lets the reader hyphenate the text. Without it, the book is marked as being
+  in an undetermined language.
+- Builds of a book with the same title and author have the same identifier, so a reader
+  can tell that they are the same book.
+- There is no cover image yet.

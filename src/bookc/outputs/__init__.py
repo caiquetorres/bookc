@@ -7,6 +7,7 @@ from pathlib import Path
 
 from bookc.book import Book
 from bookc.outputs.docx import write_docx
+from bookc.outputs.epub import write_epub
 from bookc.outputs.txt import write_txt
 
 FALLBACK_FILE_NAME = "book"
@@ -17,6 +18,7 @@ class OutputFormat(StrEnum):
 
     TXT = "txt"
     DOCX = "docx"
+    EPUB = "epub"
 
 
 type WriteBook = Callable[[Book, Path], None]
@@ -24,6 +26,7 @@ type WriteBook = Callable[[Book, Path], None]
 WRITERS: dict[OutputFormat, WriteBook] = {
     OutputFormat.TXT: write_txt,
     OutputFormat.DOCX: write_docx,
+    OutputFormat.EPUB: write_epub,
 }
 
 

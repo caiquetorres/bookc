@@ -1,6 +1,7 @@
 """The text of the book, independent of the format it was written in."""
 
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, replace
 
 
 @dataclass(frozen=True)
@@ -28,3 +29,12 @@ class SceneBreak:
 
 
 type Block = Paragraph | Quote | SceneBreak
+
+
+def split_lines(spans: Iterable[Span]) -> list[list[Span]]:
+    lines: list[list[Span]] = [[]]
+    for span in spans:
+        first_text, *next_texts = span.text.split("\n")
+        lines[-1].append(replace(span, text=first_text))
+        lines.extend([replace(span, text=text)] for text in next_texts)
+    return lines

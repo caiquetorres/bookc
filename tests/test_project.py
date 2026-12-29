@@ -73,6 +73,14 @@ def test_directory_without_config_is_not_a_book_project(book_directory):
         ("title: My Book\ncontents: []", "bookc.yaml has no contents."),
         ("title: My Book\ncontents: ch-01", "The contents must be a list."),
         (
+            f"title: My Book\nauthor: [A]\n{VALID_CONTENTS}",
+            "The author must be text.",
+        ),
+        (
+            f"title: My Book\nlanguage: English\n{VALID_CONTENTS}",
+            'The language must be a code, such as "en" or "pt-BR".',
+        ),
+        (
             f"title: My Book\nroot: book\n{VALID_CONTENTS}",
             'The root folder "book" does not exist.',
         ),
@@ -307,3 +315,11 @@ def test_leaves_out_a_draft_listed_by_name(book_directory, write_contents):
 
     assert project.scenes == ()
     assert project.draft_scenes == (draft,)
+
+
+def test_reads_the_author_and_the_language(book_directory, write_config):
+    write_config(f"title: My Book\nauthor: Jane Doe\nlanguage: pt-BR\n{VALID_CONTENTS}")
+
+    project = load_book_project(book_directory)
+
+    assert (project.author, project.language) == ("Jane Doe", "pt-BR")

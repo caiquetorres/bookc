@@ -40,6 +40,8 @@ type BookSection = Front | Part | Chapter
 class Book:
     title: str
     sections: tuple[BookSection, ...]
+    author: str = ""
+    language: str = ""
 
 
 def compile_book(project: BookProject) -> Book:
@@ -49,7 +51,7 @@ def compile_book(project: BookProject) -> Book:
         if section.kind is SectionKind.CHAPTER:
             chapter_count += 1
         sections.append(compile_section(section, chapter_count))
-    return Book(project.title, tuple(sections))
+    return Book(project.title, tuple(sections), project.author, project.language)
 
 
 def compile_section(section: Section, chapter_number: int) -> BookSection:

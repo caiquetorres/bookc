@@ -15,6 +15,8 @@ class BookProject:
     root: Path
     sections: tuple[Section, ...]
     draft_scenes: tuple[Path, ...]
+    author: str
+    language: str
 
     @property
     def chapters(self) -> tuple[Section, ...]:
@@ -45,7 +47,12 @@ def load_book_project(project_directory: Path) -> BookProject:
         scene for scene in list_scenes(sections) if is_marked_as_draft(scene)
     )
     project = BookProject(
-        config.title, root, leave_out_scenes(sections, draft_scenes), draft_scenes
+        title=config.title,
+        root=root,
+        sections=leave_out_scenes(sections, draft_scenes),
+        draft_scenes=draft_scenes,
+        author=config.author,
+        language=config.language,
     )
     require_readable_scenes(project)
     return project

@@ -1,8 +1,6 @@
 """Word output."""
 
-import re
 from collections.abc import Iterable
-from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -16,7 +14,8 @@ from docx.shared import Cm, Pt, RGBColor
 from docx.styles.style import ParagraphStyle
 
 from bookc.book import Book, BookSection, Chapter, Front, Part, Scene
-from bookc.text import Block, Paragraph, Quote, SceneBreak, Span
+from bookc.outputs.xml_text import remove_invalid_characters
+from bookc.text import Block, Paragraph, Quote, SceneBreak, Span, split_lines
 
 TITLE_STYLE = "Title"
 MAIN_HEADING_STYLE = "Heading 1"
@@ -39,33 +38,30 @@ PAGE_HEIGHT = Cm(23)
 PAGE_MARGIN = Cm(2)
 FOOTER_DISTANCE = Cm(1)
 
-# Control characters that XML, and so Word, does not accept.
-INVALID_CHARACTERS_PATTERN = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
-
 
 def write_docx(book: Book, output_path: Path) -> None:
-    document = create_document(book.title)
-    document.add_paragraph(clean_text(book.title), TITLE_STYLE)
+    document = create_document(book)
+    document.add_paragraph(remove_invalid_characters(book.title), TITLE_STYLE)
     heading_style = choose_section_heading_style(book)
     for section in book.sections:
         add_section(document, section, heading_style)
     document.save(str(output_path))
 
 
-def create_document(title: str) -> Document:
+def create_document(book: Book) -> Document:
     document = docx.Document()
-    set_properties(document, title)
+    set_properties(document, book)
     set_page_layout(document)
     define_styles(document)
     add_page_numbers(document)
     return document
 
 
-def set_properties(document: Document, title: str) -> None:
+def set_properties(document: Document, book: Book) -> None:
     """Replace the properties that come with the template of the library."""
     properties = document.core_properties
-    properties.title = clean_text(title)
-    properties.author = ""
+    properties.title = remove_invalid_characters(book.title)
+    properties.author = remove_invalid_characters(book.author)
     properties.comments = ""
     properties.created = properties.modified = datetime.now(UTC)
 
@@ -189,12 +185,14 @@ def choose_section_heading_style(book: Book) -> str:
 def add_section(document: Document, section: BookSection, heading_style: str) -> None:
     match section:
         case Part(title):
-            document.add_paragraph(clean_text(title), MAIN_HEADING_STYLE)
+            document.add_paragraph(remove_invalid_characters(title), MAIN_HEADING_STYLE)
         case Front(title, scenes):
-            document.add_paragraph(clean_text(title), heading_style)
+            document.add_paragraph(remove_invalid_characters(title), heading_style)
             add_scenes(document, scenes)
         case Chapter():
-            document.add_paragraph(clean_text(section.numbered_title), heading_style)
+            document.add_paragraph(
+                remove_invalid_characters(section.numbered_title), heading_style
+            )
             add_scenes(document, section.scenes)
 
 
@@ -233,19 +231,10 @@ def add_lines(document: Document, spans: Iterable[Span], text_style: str) -> Non
         add_text(document, line, text_style)
 
 
-def split_lines(spans: Iterable[Span]) -> list[list[Span]]:
-    lines: list[list[Span]] = [[]]
-    for span in spans:
-        first_text, *next_texts = span.text.split("\n")
-        lines[-1].append(replace(span, text=first_text))
-        lines.extend([replace(span, text=text)] for text in next_texts)
-    return lines
-
-
 def add_text(document: Document, spans: Iterable[Span], style: str) -> None:
     paragraph = document.add_paragraph(style=style)
     for span in spans:
-        run = paragraph.add_run(clean_text(span.text))
+        run = paragraph.add_run(remove_invalid_characters(span.text))
         # None, unlike False, lets the style decide.
         run.italic = span.is_emphasized or None
         run.bold = span.is_strong or None
@@ -253,7 +242,3 @@ def add_text(document: Document, spans: Iterable[Span], style: str) -> None:
 
 def add_scene_break(document: Document) -> None:
     document.add_paragraph(SCENE_BREAK, SCENE_BREAK_STYLE)
-
-
-def clean_text(text: str) -> str:
-    return INVALID_CHARACTERS_PATTERN.sub("", text)

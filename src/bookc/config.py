@@ -1,5 +1,6 @@
 """Reading of the `bookc.yaml` config file."""
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -10,6 +11,7 @@ from bookc.errors import InvalidBookProjectError, NotABookProjectError
 
 CONFIG_FILE_NAME = "bookc.yaml"
 DEFAULT_ROOT = "manuscript"
+LANGUAGE_PATTERN = re.compile(r"[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*")
 UNQUOTED_COLON_PROBLEM = "mapping values are not allowed here"
 
 
@@ -48,6 +50,8 @@ class BookConfig:
     title: str
     root: str
     entries: tuple[Any, ...]
+    author: str
+    language: str
 
 
 def read_config(project_directory: Path) -> BookConfig:
@@ -86,6 +90,8 @@ def build_config(settings: Any) -> BookConfig:
 
     problems = [
         *find_title_problems(settings),
+        *find_author_problems(settings),
+        *find_language_problems(settings),
         *find_root_problems(settings),
         *find_contents_problems(settings),
     ]
@@ -96,6 +102,8 @@ def build_config(settings: Any) -> BookConfig:
         title=settings["title"],
         root=settings.get("root", DEFAULT_ROOT),
         entries=tuple(settings["contents"]),
+        author=settings.get("author", ""),
+        language=settings.get("language", ""),
     )
 
 
@@ -104,6 +112,21 @@ def find_title_problems(settings: dict[str, Any]) -> list[str]:
         return [f"{CONFIG_FILE_NAME} has no title."]
     if not isinstance(settings["title"], str):
         return ["The title must be text."]
+    return []
+
+
+def find_author_problems(settings: dict[str, Any]) -> list[str]:
+    if not isinstance(settings.get("author", ""), str):
+        return ["The author must be text."]
+    return []
+
+
+def find_language_problems(settings: dict[str, Any]) -> list[str]:
+    language = settings.get("language", "")
+    if language == "":
+        return []
+    if not isinstance(language, str) or not LANGUAGE_PATTERN.fullmatch(language):
+        return ['The language must be a code, such as "en" or "pt-BR".']
     return []
 
 
